@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Quiz 🎄</title>
+<style>
+*{box-sizing:border-box} body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#183b2a;background:linear-gradient(#f7faf2e8,#f7faf2e8),url("https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1600&q=80") center/cover fixed}
+.wrap{max-width:720px;margin:auto;padding:18px}.hero{background:linear-gradient(135deg,#124b34,#236b45);color:white;border-radius:22px;padding:26px 18px;text-align:center;box-shadow:0 8px 28px #173b2530}.hero h1{margin:0;font-size:clamp(28px,7vw,44px);letter-spacing:1px}.hero p{margin:8px 0 0;color:#e6f4e9}.panel{background:#ffffffed;border:1px solid #dce8dc;border-radius:20px;padding:22px;margin-top:18px;box-shadow:0 8px 24px #183b2a12}.hidden{display:none}.muted{color:#64806b}.btn{border:0;border-radius:13px;padding:14px 18px;background:#b32635;color:white;font-size:17px;font-weight:750;width:100%;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.name{width:100%;padding:13px;border:1px solid #b9cbbd;border-radius:12px;font-size:16px;margin:8px 0 18px}.progress{height:9px;background:#e5eee5;border-radius:20px;overflow:hidden;margin:12px 0 20px}.bar{height:100%;background:#2e8752;width:0;transition:width .2s}.question{font-size:clamp(20px,5vw,26px);line-height:1.45;margin:8px 0 18px}.option{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin:10px 0;border:2px solid #dfe9df;background:#f7faf5;border-radius:14px;font-size:16px;color:#1d3c29;cursor:pointer}.option .letter{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#e4eee4;font-weight:800}.option.selected{border-color:#27834c;background:#eaf5ec}.option.correct{border-color:#27834c;background:#e5f5e8}.option.wrong{border-color:#c43a48;background:#fff0f0}.feedback{padding:12px;border-radius:12px;margin:12px 0;font-weight:650}.good{background:#e5f5e8;color:#176436}.bad{background:#fff0f0;color:#a32635}.score{font-size:48px;font-weight:850;color:#247344;text-align:center}.small{text-align:center;font-size:13px;color:#6d806f;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero"><div style="font-size:30px">🎅 🎁 ❄️ 🦌</div><h1>CHRISTMAS QUIZ</h1><p>เกมตอบคำถามวันคริสต์มาส</p></header>
+<section class="panel" id="start">
+<h2 style="text-align:center">🎄 ยินดีต้อนรับ!</h2><p class="muted" style="text-align:center">มาทดสอบความรู้เกี่ยวกับวันคริสต์มาสกันเถอะ</p>
+<label for="player">ชื่อผู้เล่น</label><input class="name" id="player" maxlength="30" placeholder="กรอกชื่อของคุณ">
+<button class="btn" id="begin">🎅 เริ่มเล่น</button>
+<p class="small">15 คำถาม • ข้อละ 1 คะแนน • เล่นได้ตามเวลาของคุณ</p>
+</section>
+<section class="panel hidden" id="game">
+<div style="display:flex;justify-content:space-between;gap:10px"><strong id="counter">คำถาม 1 / 15</strong><strong id="points">0 คะแนน</strong></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="muted" id="greeting"></div><h2 class="question" id="question"></h2>
+<div id="answers"></div><div id="feedback"></div>
+<button class="btn" id="next" disabled>ยืนยันคำตอบ</button>
+</section>
+<section class="panel hidden" id="result">
+<h2 style="text-align:center">🎉 จบเกมแล้ว!</h2><p id="resultName" style="text-align:center"></p><div class="score" id="finalScore"></div><p id="message" style="text-align:center;font-weight:700"></p>
+<button class="btn" id="again">เล่นอีกครั้ง</button>
+</section>
+<footer class="small">🎄 MERRY CHRISTMAS • HAVE FUN PLAYING! 🎄</footer>
+</div>
+<script>
+const questions=[
+["วันคริสต์มาสตรงกับวันที่เท่าใด?",["24 ธันวาคม","25 ธันวาคม","26 ธันวาคม","31 ธันวาคม"],1],
+["ก่อนคืนวันคริสต์มาสเรียกว่าวันอะไร?",["Christmas Day","New Year's Eve","Christmas Eve","Boxing Day"],2],
+["ซานตาคลอสใส่ชุดสีอะไร?",["สีแดง","สีเขียว","สีน้ำเงิน","สีเหลือง"],0],
+["วันคริสต์มาสมีต้นกำเนิดจากประเทศอะไร?",["ฝรั่งเศส","อังกฤษ","เยอรมนี","อิตาลี"],3],
+["วันคริสต์มาสมีความสำคัญอย่างไรทางศาสนา?",["เป็นวันเริ่มต้นปีใหม่","เป็นวันประสูติของพระเยซูตามความเชื่อของคริสตศาสนิกชน","เป็นวันที่พระเยซูเสด็จขึ้นสวรรค์","เป็นวันที่พระเยซูทรงรับศีลล้างบาป"],1],
+["ต้นไม้ที่นิยมใช้ในวันคริสต์มาสคือต้นอะไร?",["ต้นมะพร้าว","ต้นไผ่","ต้นสน","ต้นปาล์ม"],2],
+["ซานตาคลอสใช้อะไรในการไปส่งของขวัญ?",["รถม้า","รถลากเลื่อน","รถไฟ","รถบรรทุก"],1],
+["สัตว์ชนิดใดที่ลากเลื่อนของซานตาคลอส?",["ม้า","แพะ","กวางมูส","กวางเรนเดียร์"],3],
+["กวางเรนเดียร์ที่ลากรถเลื่อนของซานต้ามีกี่ตัว?",["7 ตัว","8 ตัว","9 ตัว","10 ตัว"],2],
+["ผู้ใดเป็นตัวแทนที่ให้ของขวัญกับเด็ก ๆ?",["ครูจอมจัง","ซานตาคลอส","ครูบรรเทิง","กวางเรนเดียร์"],1],
+["เนื้อสัตว์ที่นิยมเสิร์ฟในมื้อค่ำวันคริสต์มาสแบบตะวันตกคืออะไร?",["เนื้อวัว","เนื้อหมู","เนื้อเป็ด","ไก่งวง"],3],
+["ขนมหวานรูปทรงไม้เท้าสีขาวสลับแดงในวันคริสต์มาสมีชื่อเรียกว่าอะไร?",["Gingerbread","Candy Cane","Christmas Pudding","Fruit Cake"],1],
+["ตุ๊กตาหิมะนิยมใช้ผักอะไรทำจมูก?",["แตงกวา","หัวไชเท้า","แครอท","มะเขือเทศ"],2],
+["ซานต้าคลอสหัวเราะอย่างไร?",["ฮ่า ฮ่า ฮ่า","ฮิ ฮิ ฮิ","แฮะ แฮะ แฮะ","โฮ โฮ โฮ"],3],
+["เด็ก ๆ ต้องทำอย่างไรถึงจะได้ของขวัญจากซานตาคลอส?",["เป็นเด็กดี เชื่อฟังพ่อแม่","เขียนจดหมายทุกวัน","ตกแต่งบ้านให้สวยงาม","ร้องเพลงคริสต์มาสให้เก่ง"],0]
+];
+let idx=0,score=0,choice=null,locked=false,player="";
+const $=id=>document.getElementById(id);
+function show(id){["start","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function render(){choice=null;locked=false;$("feedback").innerHTML="";$("next").disabled=true;$("next").textContent=idx===14?"ดูผลคะแนน":"ยืนยันคำตอบ";$("counter").textContent=`คำถาม ${idx+1} / ${questions.length}`;$("points").textContent=`${score} คะแนน`;$("bar").style.width=`${(idx+1)/questions.length*100}%`;$("greeting").textContent=`ผู้เล่น: ${player}`;$("question").textContent=questions[idx][0];$("answers").innerHTML="";questions[idx][1].forEach((a,i)=>{let b=document.createElement("button");b.className="option";b.innerHTML=`<span class="letter">${["ก","ข","ค","ง"][i]}</span><span></span>`;b.querySelector("span:last-child").textContent=a;b.onclick=()=>select(i,b);$("answers").appendChild(b)});}
+function select(i,b){if(locked)return;choice=i;document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("next").disabled=false}
+function advance(){if(choice===null||locked)return;locked=true;let correct=questions[idx][2];document.querySelectorAll(".option").forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("correct");if(i===choice&&i!==correct)b.classList.add("wrong")});if(choice===correct){score++;$("feedback").innerHTML='<div class="feedback good">✓ ถูกต้อง! เก่งมาก</div>'}else{$("feedback").innerHTML=`<div class="feedback bad">คำตอบที่ถูกต้องคือ ${["ก","ข","ค","ง"][correct]}. ${questions[idx][1][correct]}</div>`}$("points").textContent=`${score} คะแนน`;$("next").textContent=idx===14?"ดูผลคะแนน":"ข้อต่อไป";$("next").onclick=()=>{if(idx===14){$("resultName").textContent=`ผู้เล่น: ${player}`;$("finalScore").textContent=`${score} / 15`;$("message").textContent=score===15?"ยอดเยี่ยมมาก! 🏆":score>=10?"เก่งมาก! 🎄":score>=5?"ทำได้ดี! 🎁":"ขอบคุณที่ร่วมเล่น! ⭐";show("result")}else{idx++;render()}}}
+$("begin").onclick=()=>{player=$("player").value.trim();if(!player){$("player").focus();return}idx=0;score=0;show("game");$("next").onclick=advance;render()};
+$("next").onclick=advance;
+$("again").onclick=()=>{show("start");$("player").value=player};
+$("player").addEventListener("keydown",e=>{if(e.key==="Enter")$("begin").click()});
+</script>
+</body></html>
