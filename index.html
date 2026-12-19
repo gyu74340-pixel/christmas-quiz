@@ -146,7 +146,16 @@ button{
  margin-top:15px;
 }
 
-/* ปุ่มเปิดปิดเพลง */
+.credit{
+ text-align:center;
+ color:#ffe08a;
+ font-size:14px;
+ font-weight:700;
+ margin-top:18px;
+ letter-spacing:.3px;
+}
+
+/* ปุ่มเพลง */
 .music-btn{
  position:fixed;
  right:14px;
@@ -159,7 +168,7 @@ button{
  box-shadow:0 4px 15px #0005;
 }
 
-/* เอฟเฟกต์เพชรเมื่อคลิก */
+/* เอฟเฟกต์เพชร */
 .click-diamond{
  position:fixed;
  width:10px;
@@ -197,13 +206,17 @@ button{
  <source src="./christmas.mp3" type="audio/mpeg">
 </audio>
 
-<button class="music-btn" id="musicBtn">🎵 เปิดเพลง</button>
+<button class="music-btn" id="musicBtn">
+ 🎵 เปิดเพลง
+</button>
 
 <div class="wrap">
 
  <!-- หน้าเริ่มเกม -->
  <section id="start" class="card">
+
   <h1>🎄 CHRISTMAS QUIZ 🎅</h1>
+
   <p class="sub">
    ทดสอบความรู้วันคริสต์มาส สนุกไปกับเวลา 30 วินาทีต่อข้อ
   </p>
@@ -211,12 +224,20 @@ button{
   <label for="player">ชื่อผู้เล่น</label>
   <input id="player" maxlength="24" placeholder="กรอกชื่อของคุณ">
 
-  <button class="primary" id="begin">เริ่มเล่น 🎁</button>
+  <button class="primary" id="begin">
+   เริ่มเล่น 🎁
+  </button>
 
   <p class="note">
    ตอบให้ถูกและเร็ว เพื่อทำคะแนนให้ได้มากที่สุด!
   </p>
+
+  <div class="credit">
+   ✨ จัดทำโดย ห้อง ม.2/2 ครูมิว ✨
+  </div>
+
  </section>
+
 
  <!-- หน้าเล่นเกม -->
  <section id="game" class="card hidden">
@@ -250,6 +271,7 @@ button{
 
  </section>
 
+
  <!-- หน้าสรุปคะแนน -->
  <section id="result" class="card hidden">
 
@@ -269,9 +291,14 @@ button{
    ขอบคุณที่ร่วมสนุกกับ Christmas Quiz 🎄
   </p>
 
+  <div class="credit">
+   ✨ จัดทำโดย ห้อง ม.2/2 ครูมิว ✨
+  </div>
+
  </section>
 
 </div>
+
 
 <script>
 
@@ -326,7 +353,7 @@ const questions = [
 ];
 
 
-/* ตัวแปรของเกม */
+/* ตัวแปรเกม */
 let index=0;
 let score=0;
 let selected=null;
@@ -375,7 +402,7 @@ function startTimer(){
 }
 
 
-/* อัปเดตเวลาและแถบ */
+/* อัปเดตเวลา */
 function updateTimer(){
  $("time").textContent=remaining;
 
@@ -416,7 +443,6 @@ function render(){
   const b=document.createElement("button");
 
   b.className="answer";
-
   b.textContent=letters[i]+". "+a;
 
   b.onclick=()=>choose(i,b);
@@ -446,13 +472,12 @@ function choose(i,button){
 }
 
 
-/* แสดงเพชรตรงตำแหน่งคลิก */
+/* เอฟเฟกต์เพชร */
 function showDiamond(x,y){
 
  const diamond=document.createElement("span");
 
  diamond.className="click-diamond";
-
  diamond.style.left=x+"px";
  diamond.style.top=y+"px";
 
@@ -464,7 +489,7 @@ function showDiamond(x,y){
 }
 
 
-/* เอฟเฟกต์เพชรเมื่อคลิกหน้าจอ */
+/* แสดงเพชรตรงจุดคลิก */
 document.addEventListener("pointerdown",e=>{
  showDiamond(e.clientX,e.clientY);
 });
@@ -494,7 +519,6 @@ function finishQuestion(correct,timeout=false){
   }
 
  });
-
 
  if(timeout){
 
@@ -527,7 +551,6 @@ function finishQuestion(correct,timeout=false){
   $("feedback").style.color="#ffaaa3";
 
  }
-
 
  $("points").textContent=
  `คะแนนสะสม ${score.toLocaleString("th-TH")}`;
@@ -571,7 +594,7 @@ function finishGame(){
 }
 
 
-/* ปุ่มเริ่มเกม */
+/* เริ่มเกม */
 $("begin").onclick=()=>{
 
  playerName=$("player").value.trim();
@@ -585,19 +608,18 @@ $("begin").onclick=()=>{
  score=0;
 
  show("game");
-
  render();
 
 };
 
 
-/* ปุ่มยืนยันคำตอบ */
+/* ยืนยันคำตอบ */
 $("confirm").onclick=()=>{
  finishQuestion(selected===questions[index][2]);
 };
 
 
-/* ปุ่มไปข้อต่อไป */
+/* ไปข้อต่อไป */
 $("next").onclick=()=>{
 
  index++;
@@ -612,56 +634,134 @@ $("next").onclick=()=>{
 };
 
 
-/* ปุ่มเล่นอีกครั้ง */
+/* เล่นอีกครั้ง */
 $("again").onclick=()=>{
 
  $("player").value=playerName;
-
  show("start");
 
 };
 
 
-/* ระบบเพลง */
+/* =================================
+   ระบบเพลงอัตโนมัติ
+================================= */
+
 const music=$("music");
 const musicBtn=$("musicBtn");
 
 let musicPlaying=false;
+let musicStarting=false;
 
+
+/* อัปเดตปุ่มเพลง */
+function updateMusicButton(){
+
+ musicPlaying=!music.paused;
+
+ musicBtn.textContent=
+ musicPlaying?"🔇 ปิดเพลง":"🎵 เปิดเพลง";
+
+}
+
+
+/* เล่นเพลง */
+async function playMusic(){
+
+ if(musicPlaying || musicStarting)return;
+
+ musicStarting=true;
+
+ try{
+
+  await music.play();
+
+  musicPlaying=true;
+  updateMusicButton();
+
+ }
+ catch(error){
+
+  musicPlaying=false;
+  updateMusicButton();
+
+ }
+ finally{
+
+  musicStarting=false;
+
+ }
+
+}
+
+
+/* หยุดเพลง */
+function pauseMusic(){
+
+ music.pause();
+
+ musicPlaying=false;
+ updateMusicButton();
+
+}
+
+
+/* พยายามเล่นทันทีเมื่อเปิดเว็บ */
+window.addEventListener("load",()=>{
+
+ playMusic();
+
+});
+
+
+/* หากเบราว์เซอร์บล็อกเพลง
+   ให้เริ่มเล่นเมื่อแตะหน้าจอครั้งแรก */
+document.addEventListener("pointerdown",function startOnTouch(e){
+
+ if(e.target===musicBtn)return;
+
+ if(music.paused){
+  playMusic();
+ }
+
+},{once:true});
+
+
+/* รองรับการกดแป้นพิมพ์ครั้งแรก */
+document.addEventListener("keydown",function startOnKey(){
+
+ if(music.paused){
+  playMusic();
+ }
+
+},{once:true});
+
+
+/* ปุ่มเปิดและปิดเพลง */
 musicBtn.onclick=async()=>{
 
- if(!musicPlaying){
+ if(music.paused){
 
-  try{
+  await playMusic();
 
-   await music.play();
-
-   musicPlaying=true;
-   musicBtn.textContent="🔇 ปิดเพลง";
-
-  }
-  catch(error){
-
-   musicBtn.textContent="⚠️ เล่นเพลงไม่ได้";
-
-   alert(
-    "ไม่สามารถเล่นเพลงได้ กรุณาตรวจสอบว่าไฟล์ christmas.mp3 อยู่ในโฟลเดอร์เดียวกับ index.html"
-   );
-
+  if(music.paused){
+   musicBtn.textContent="⚠️ ตรวจสอบไฟล์เพลง";
   }
 
  }
  else{
 
-  music.pause();
-
-  musicPlaying=false;
-
-  musicBtn.textContent="🎵 เปิดเพลง";
+  pauseMusic();
 
  }
 
 };
+
+
+/* ตรวจสอบสถานะเพลง */
+music.addEventListener("play",updateMusicButton);
+music.addEventListener("pause",updateMusicButton);
+music.addEventListener("ended",updateMusicButton);
 
 </script>
 
